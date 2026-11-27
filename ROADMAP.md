@@ -1,12 +1,12 @@
 # World Travels roadmap
 
-Build order approved by the owner. Items 1–4 are implemented, finish-reviewed and live in v2.1.0. Item 5 and event-control refinements are implemented for v2.2.0; deployment is pending:
+Build order approved by the owner. Items 1–5 and the event-control refinements are implemented, reviewed and live in v2.2.0:
 
 1. **Implemented:** Forecast-driven aurora curtains — NOAA OVATION, with a clearly labelled studio example.
 2. **Implemented:** Weather in pinned place details — Open-Meteo model data, loaded on selection.
 3. **Implemented:** Upcoming rocket launch pads — The Space Devs, served through an hourly GitHub-hosted snapshot.
 4. **Implemented:** Recent earthquake layer — USGS observations, optional magnitude-scaled rings.
-5. **Implemented, reviewed; deployment pending:** Sourced Nostromo (Alien), high-fidelity Endurance (Interstellar) and Death Star II (Star Wars) images. Native Space visitor selection defaults to None, one fictional visitor at a time, with persistent labeling, shared pause, Earth occlusion and local load errors. Actual ISS observations stay separate. CC BY 4.0 credits/source metadata ship in `public/spacecraft/`; the full Death Star model is excluded.
+5. **Implemented and live:** Sourced Nostromo (Alien), high-fidelity Endurance (Interstellar) and Death Star II (Star Wars) images. Native Space visitor selection defaults to None, one fictional visitor at a time, with persistent labeling, shared pause, Earth occlusion and local load errors. Actual ISS observations stay separate. CC BY 4.0 credits/source metadata ship in `public/spacecraft/`; the full Death Star model is excluded.
 
 Small public Launches/Earthquakes switches share state with Scene controls. Purple rocket beacons aggregate sites while retaining all missions in native selection; warm epicentres identify quakes. Visible-event picking supersedes overlapping invisible place targets. Camera/viewport-aware selection and resize framing preserves complete initial sprites; later motion remains a 3D orbit.
 

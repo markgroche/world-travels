@@ -37,7 +37,7 @@ Choose **Scene controls → Movie spacecraft → Space visitor** for Nostromo (A
 
 The images are `public/spacecraft/nostromo.png`, `endurance.png` and `death-star.png`. [Credits and modifications](public/spacecraft/CREDITS.md) and [source metadata](public/spacecraft/sources.json) accompany them under CC BY 4.0. lee1’s Nostromo and devPilot’s Endurance previews were background-matted, cropped and resized. Death Star II is rendered from N8’s Objaverse model with material, lighting, crop and brightness changes. The 22MB model is not shipped.
 
-v2.2.0 is reviewed locally; public deployment is pending. The public link above retains the previously verified v2.1.0 release.
+v2.2.0 is live. The published JavaScript and all three spacecraft images were verified byte-for-byte against the reviewed build. Restore tags: `v2.2.0` and `deployed-v2.2.0`; the v2.1.0 restore tags remain available.
 
 ## ISS data
 
