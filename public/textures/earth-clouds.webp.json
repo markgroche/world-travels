@@ -1,0 +1,4 @@
+{
+  "prompt": "Sourced from https://raw.githubusercontent.com/mrdoob/three.js/r179/examples/textures/planets/earth_bump_roughness_clouds_4096.jpg . Extracted blue channel (cloud coverage), encoded WebP quality 88, original 4096px width. Three.js r179 example use: clouds blue channel smoothstep(0.2,1). MIT license in THREE-LICENSE.txt. No AI generation.",
+  "createdAt": "2026-11-27T09:55:11.322Z"
+}
