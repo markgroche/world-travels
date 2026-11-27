@@ -1,0 +1,8 @@
+{
+  "source": "https://science.nasa.gov/3d-resources/international-space-station-iss-a/",
+  "download": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/international-space-station-(iss)-(a)/International%20Space%20Station%20(ISS)%20(A).glb",
+  "credit": "NASA / Ames Research Center",
+  "sha256": "70d0619a69312a45cbf740ba9a491fad854e10226dc5936c213fb1f93f063678",
+  "changes": "Unmodified GLB; runtime centering, viewing rotation and enlarged illustrative scale. No live attitude claim.",
+  "usage": "https://github.com/nasa/NASA-3D-Resources#readme"
+}
