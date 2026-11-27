@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, useProgress } from '@react-three/drei';
@@ -21,6 +21,12 @@ import { useLocations } from './hooks/useLocations';
 import { PlaceLabelAnchor } from './components/PlaceLabelAnchor';
 import { placeCoordinates } from './lib/place-details';
 import { signalIsFresh, sunPoint, toGlobePoint } from './lib/orbit';
+import { Aurora } from './components/Aurora';
+import { EventMarkers } from './components/EventMarkers';
+import { LiveLayerControls, PlaceWeather } from './components/LiveLayerControls';
+import { usePublicFeed } from './hooks/usePublicFeed';
+import { AURORA_URL, QUAKE_URL, parseAurora, parseQuakes, parseLaunches, parseWeather, weatherUrl, auroraUsable, studioAurora } from './lib/live-data';
+import type { MapEvent } from './lib/live-data';
 import './App.css';
 
 const showPlaceIndex=(hovered:number|null,pinned:number|null)=>hovered??pinned;
@@ -73,12 +79,13 @@ export default function App() {
   const markerRef = useRef<Group>(null);
   const [hoveredPlace,setHoveredPlace]=useState<number|null>(null);
   const [pinnedPlace,setPinnedPlace]=useState<number|null>(null);
+  const [selectedEvent,setSelectedEvent]=useState<MapEvent|null>(null);
   const labelRef=useRef<HTMLDivElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const station = useIss();
   const { locations: defaultLocations, failed: placesFailed } = useLocations();
   const activeIndex=showPlaceIndex(hoveredPlace,pinnedPlace);
-  const activePlace=activeIndex!==null?defaultLocations[activeIndex]??null:null;
+  const activePlace=(hoveredPlace===null?selectedEvent:null)??(activeIndex!==null?defaultLocations[activeIndex]??null:null);
   const now = useClock();
   const fresh = signalIsFresh(station.observation, now.getTime() / 1000) && station.connection === 'connected';
 
@@ -86,9 +93,20 @@ export default function App() {
   const { rotationSpeed, cityLights, clouds, sunlightNow, timeOfDay, showPlaces, showArcs,
     markerScale, cameraDistance, atmosphereOpacity, starOpacity, meteorCount, meteorSpeed } = settings;
 
+  const aurora=usePublicFeed(settings.showAurora&&!settings.auroraStudio,'aurora',AURORA_URL,parseAurora,300000,10800000);
+  const quakes=usePublicFeed(settings.showQuakes,'quakes',QUAKE_URL,parseQuakes,300000,3600000);
+  const launches=usePublicFeed(settings.showLaunches,'launches',import.meta.env.BASE_URL+'data/launches.json',parseLaunches,3600000,86400000);
+  const weatherPlace=pinnedPlace!==null?defaultLocations[pinnedPlace]:null;
+  const weatherAddress=weatherPlace?weatherUrl(weatherPlace.lat,weatherPlace.lng):'';
+  const weather=usePublicFeed(settings.showWeather&&showPlaces&&!!weatherPlace,'weather:'+weatherAddress,weatherAddress,parseWeather,900000,21600000);
+  const studio=useMemo(studioAurora,[]);
+  const auroraData=settings.auroraStudio?studio:auroraUsable(aurora.data,now.getTime())?aurora.data:null;
+  const chooseEvent=(event:MapEvent|null)=>{setHoveredPlace(null);setPinnedPlace(null);setSelectedEvent(event);};
+  const clearDetails=()=>{setHoveredPlace(null);setPinnedPlace(null);setSelectedEvent(null);};
+
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {setHoveredPlace(null);setPinnedPlace(null);}
+      if (event.key === 'Escape') {setHoveredPlace(null);setPinnedPlace(null);setSelectedEvent(null);}
       if (event.key === 'Escape' && settingsOpen) {
         setSettingsOpen(false);
         settingsButton.current?.focus({ preventScroll: true });
@@ -109,6 +127,8 @@ export default function App() {
   return <main className="observatory">
     <header className="scene-header"><h1>World Travels</h1><p>Earth, light & orbit.</p></header>
 
+    {settings.showAurora&&settings.auroraStudio&&<p className="layer-caption" role="status">Studio aurora · illustrative</p>}
+
     <div className="scene-toolbar" aria-label="Scene actions">
       <button type="button" aria-pressed={paused} onClick={() => setMotionOverride(!paused)}>{paused ? 'Resume motion' : 'Pause motion'}</button>
       <button type="button" ref={settingsButton} aria-expanded={settingsOpen} aria-controls="scene-controls" onClick={() => setSettingsOpen(!settingsOpen)}>Scene controls <span aria-hidden="true">{settingsOpen ? '−' : '+'}</span></button>
@@ -126,26 +146,30 @@ export default function App() {
         ? 'Updated ' + age + 's ago · ' + new Date(observation.timestamp * 1000).toLocaleTimeString('en-GB', { hour12: false, timeZone: 'UTC' }) + ' UTC'
         : 'Position refreshes every 10 seconds.'}</p>
       {station.connection === 'error' && <p className="station-error">The data connection was interrupted. <button onClick={station.retry}>Try again</button></p>}
-      <details className="data-notes"><summary>About this view</summary><p>Orbit line: 30 minutes past and 60 minutes predicted by the provider. The station model is enlarged; its orientation is illustrative. Clouds are illustrative, not live weather. Gold-ringed hubs have decorative connections, not recorded flight routes. Hover or tap a saved place for its public city label and approximate coordinates. Drag the globe to orbit; scroll or pinch to zoom. Following yields when you start dragging.</p><a href="https://science.nasa.gov/3d-resources/international-space-station-iss-a/" target="_blank" rel="noopener">Station model: NASA / Ames</a><br/><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener">Position data: Where the ISS at?</a></details>
+      <details className="data-notes"><summary>About this view</summary><p>Orbit line: 30 minutes past and 60 minutes predicted by the provider. The station model is enlarged; its orientation is illustrative. Clouds are illustrative, not live weather. NOAA aurora data is a forecast; curtain motion and height are illustrative. Studio auroras are illustrative examples. Open-Meteo weather is model data. Launch pads show upcoming schedules; earthquake rings show recent USGS events, with illustrative pulses. Gold-ringed hubs have decorative connections, not recorded flight routes. Hover or tap a saved place for its public city label and approximate coordinates. Drag the globe to orbit; scroll or pinch to zoom. Following yields when you start dragging.</p><a href="https://science.nasa.gov/3d-resources/international-space-station-iss-a/" target="_blank" rel="noopener">Station model: NASA / Ames</a><br/><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener">Position data: Where the ISS at?</a><br/><a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener">Aurora forecast: NOAA</a><br/><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather: Open-Meteo</a><br/><a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launches: The Space Devs</a><br/><a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener">Earthquakes: USGS</a></details>
     </section>
 
     <aside className="scene-controls" id="scene-controls" hidden={!settingsOpen} aria-label="Scene controls">
       <div className="controls-intro"><h2>Make it your own.</h2><p>Adjust the render, camera and motion. Turn off “Sunlight now” to explore studio lighting.</p></div>
-      <SceneControls settings={settings} onChange={patch => setSettings(current => ({ ...current, ...patch }))} places={defaultLocations} selectedPlace={pinnedPlace} onSelectPlace={index=>{setHoveredPlace(null);setPinnedPlace(index);}} />
+      <LiveLayerControls settings={settings} onChange={patch=>{setSettings(current=>({...current,...patch}));if(patch.showQuakes===false||patch.showLaunches===false)setSelectedEvent(null);}} aurora={aurora} quakes={quakes} launches={launches} selected={selectedEvent} onSelect={chooseEvent} now={now.getTime()}/>
+      <SceneControls weatherDetails={settings.showWeather&&pinnedPlace!==null?<PlaceWeather feed={weather}/>:null} settings={settings} onChange={patch => setSettings(current => ({ ...current, ...patch }))} places={defaultLocations} selectedPlace={pinnedPlace} onSelectPlace={index=>{setHoveredPlace(null);setPinnedPlace(index);setSelectedEvent(null);}} />
     </aside>
 
     <div className="canvas-shell" data-place-hover={hoveredPlace!==null}>
       <SceneBoundary>
-        <Canvas aria-label="Interactive Earth; place details are also available in Scene controls" onPointerMissed={()=>{setHoveredPlace(null);setPinnedPlace(null);}} camera={{ position: [2.7, 1.1, 2.3], fov: 42, near: 0.05, far: 180 }} dpr={[1, mobile ? 1.5 : 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }} fallback={<div className="scene-fallback"><h2>This browser can't display WebGL.</h2><p>Try another browser. Live station data is still available.</p></div>}>
+        <Canvas aria-label="Interactive Earth; place details are also available in Scene controls" onPointerMissed={clearDetails} camera={{ position: [2.7, 1.1, 2.3], fov: 42, near: 0.05, far: 180 }} dpr={[1, mobile ? 1.5 : 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }} fallback={<div className="scene-fallback"><h2>This browser can't display WebGL.</h2><p>Try another browser. Live station data is still available.</p></div>}>
           <Suspense fallback={null}>
             <Starfield count={mobile ? 3500 : 6500} opacity={starOpacity} paused={paused} />
             <World paused={paused||hoveredPlace!==null} rotation={rotationSpeed}>
-              <Earth sunDirection={sun} cityIntensity={cityLights} cloudOpacity={clouds} paused={paused} mobile={mobile} onBlankClick={()=>{setHoveredPlace(null);setPinnedPlace(null);}} />
+              <Earth sunDirection={sun} cityIntensity={cityLights} cloudOpacity={clouds} paused={paused} mobile={mobile} onBlankClick={clearDetails} />
+              {settings.showAurora&&auroraData&&<Aurora data={auroraData} sun={sun} mobile={mobile} opacity={settings.auroraBrightness} paused={paused}/>}
+              {settings.showQuakes&&quakes.data&&<EventMarkers events={quakes.data.events} paused={paused} mobile={mobile} onSelect={chooseEvent}/>}
+              {settings.showLaunches&&launches.data&&<EventMarkers events={launches.data.events} paused={paused} mobile={mobile} onSelect={chooseEvent}/>}
               <Atmosphere sunDirection={sun} atmosphereOpacity={atmosphereOpacity} />
-              {showPlaces && <LocationMarkers locations={defaultLocations} markerScale={markerScale} mobile={mobile} paused={paused} onHover={setHoveredPlace} onPick={index=>{setHoveredPlace(null);setPinnedPlace(current=>current===index?null:index);}} />}
+              {showPlaces && <LocationMarkers locations={defaultLocations} markerScale={markerScale} mobile={mobile} paused={paused} onHover={setHoveredPlace} onPick={index=>{setHoveredPlace(null);setSelectedEvent(null);setPinnedPlace(current=>current===index?null:index);}} />}
               {showPlaces && <HubConnections locations={defaultLocations} paused={paused} />}
               {showArcs && <TravelArcs locations={defaultLocations} paused={paused} count={mobile ? 3 : 5} />}
-              <PlaceLabelAnchor place={showPlaces?activePlace:null} labelRef={labelRef} mobile={mobile}/>
+              <PlaceLabelAnchor place={selectedEvent||showPlaces?activePlace:null} labelRef={labelRef} mobile={mobile}/>
               <IssOrbit observation={observation} path={station.path} markerRef={markerRef} paused={paused} />
             </World>
             <ShootingStarsSmooth count={mobile ? Math.min(meteorCount, 4) : meteorCount} speed={meteorSpeed} paused={paused} />
@@ -153,10 +177,12 @@ export default function App() {
             <SceneCamera follow={follow && fresh} mobile={mobile} cameraDistance={cameraDistance} markerRef={markerRef} controlsRef={controlsRef} paused={paused} />
           </Suspense>
         </Canvas>
-        <div ref={labelRef} className="place-tooltip" hidden={!showPlaces||!activePlace} data-pinned={pinnedPlace!==null} role={pinnedPlace!==null?'region':'tooltip'} aria-label="Location details">
+        <div ref={labelRef} className="place-tooltip" hidden={(!showPlaces&&!selectedEvent)||!activePlace} data-pinned={pinnedPlace!==null||selectedEvent!==null} role={pinnedPlace!==null||selectedEvent!==null?'region':'tooltip'} aria-label="Location details">
           <strong>{activePlace?.label??'Saved place'}</strong>
           <span>{activePlace?placeCoordinates(activePlace.lat,activePlace.lng):''}</span>
-          {pinnedPlace!==null&&<button type="button" aria-label="Close location details" onClick={()=>{setHoveredPlace(null);setPinnedPlace(null);}}><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>}
+          {selectedEvent&&<p className="event-detail">{selectedEvent.detail}</p>}
+          {!selectedEvent&&pinnedPlace!==null&&activeIndex===pinnedPlace&&settings.showWeather&&<PlaceWeather feed={weather}/>}
+          {(pinnedPlace!==null||selectedEvent!==null)&&<button type="button" aria-label="Close location details" onClick={clearDetails}><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>}
         </div>
       </SceneBoundary>
     </div>

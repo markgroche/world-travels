@@ -10,11 +10,28 @@ A 3D playground for learning cameras, movement, animation and shaders by buildin
 - Hover a saved place for its city/country and approximate coordinates (two decimals), or tap/click to pin the box. Use **Close**, **Escape** or blank canvas to dismiss it. Labels follow their node and hide behind Earth.
 - Keyboard users can select **Place details** in **Scene controls** to read the same place label and coordinates, including places on the far side.
 - Follow the ISS using current geographic coordinates and altitude, then drag to regain camera control.
-- Open **Scene controls** for clouds, night lights, atmosphere, stars, saved places, optional decorative arcs and meteor trails.
+- Open **Scene controls** for clouds, night lights, atmosphere, stars, saved places, optional decorative arcs and meteor trails, plus the **Live layers** controls below.
 - Disable **Sunlight now** to explore studio lighting. **Pause motion** stops decorative animation; live position updates continue. Reduced-motion preferences start the scene paused.
 - Set **Cloud layer** to zero for a clear Earth. Clouds are illustrative, not live weather.
 
 Desktop uses 4096px Earth/cloud textures; phones use 2048px variants and a lower pixel-ratio cap. Clouds rotate separately above the surface. Day/night light follows the provider's solar coordinates, with an approximate UTC/seasonal fallback when data is unavailable.
+
+## Live layers
+
+Open **Scene controls → Live layers**. Aurora curtains and weather in pinned place details start enabled; launch pads and earthquake rings are opt-in.
+
+| Layer | Use and source |
+|---|---|
+| Aurora curtains | [NOAA OVATION](https://services.swpc.noaa.gov/json/ovation_aurora_latest.json) forecast geography and strength guide polar curtains, best seen on the night side. Height and shimmer are illustrative. Select **Studio example** to inspect a labelled illustrative oval; it never substitutes for a failed forecast. |
+| Place weather | Pin a saved city, or choose **Place details** with the keyboard, to load [Open-Meteo](https://open-meteo.com/en/docs) model temperature, conditions, wind and cloud cover. Units are °C, km/h and %, with UTC timestamps. Hovering makes no weather request; the globe's cloud texture remains illustrative. |
+| Upcoming launch pads | Enable the layer and select a marker or **Launch details**. [The Space Devs / Launch Library 2](https://thespacedevs.com/llapi) supplies the next eight launches through a small same-origin snapshot. Launch times may change; missing pad coordinates stay off the map. |
+| Recent earthquakes | Enable the layer and select a marker or **Earthquake details**. The [USGS M2.5+ past-day feed](https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson) supplies event observations, UTC times and depth. At most 48 events are mapped; rings illustrate magnitude, not a predicted impact area. |
+
+Enabled feeds refresh while the tab is visible: aurora and earthquakes every five minutes, weather every fifteen minutes, and the launch snapshot hourly. Responses are validated and cached; source dates, cached/empty/unavailable states and retry controls keep failures independent of Earth and ISS. Outdated aurora forecasts hide the curtains; launch snapshots older than 24 hours are rejected. **Pause motion**, reduced-motion defaults and hidden-tab handling share the scene's animation path; pausing does not stop data updates.
+
+The launch provider rejects browser Origin requests, so `scripts/update-launches.mjs` fetches the snapshot on the server side without an API key. `.github/workflows/refresh-launches.yml` refreshes the published snapshot hourly and requests a Pages rebuild. Its [first hosted run](https://github.com/markgroche/world-travels/actions/runs/46075343647) passed on 27 November 2026. A manual refresh is also available through GitHub Actions or `npm run refresh:launches` before a local build. No new hosted backend is needed.
+
+The optional Nostromo (Alien), Endurance (Interstellar) and Death Star (Star Wars) sprite pack is queued in [ROADMAP.md](ROADMAP.md); no movie asset, placeholder or ship control is included in this release.
 
 ## ISS data
 
@@ -38,7 +55,7 @@ npm run lint
 npm run test:unit
 ```
 
-The unit suite checks coordinate orientation/altitude, the ten-sample request window, malformed data, freshness, provider rate limits, abort forwarding and solar positioning. Run `npm run preview` to serve the production build locally. GitHub Pages uses relative assets (`base: './'`). The existing `npm run deploy` command publishes `dist` to `gh-pages`.
+The 24-test suite checks geographic orientation, ISS sampling/freshness/rate limits, provider data validation and units, NOAA grids, launch snapshot expiry, route geometry and the owner/export boundary. Run `npm run preview` to serve the production build locally. GitHub Pages uses relative assets (`base: './'`). The existing `npm run deploy` command publishes `dist` to `gh-pages`.
 
 ## Textures
 
@@ -57,11 +74,11 @@ Owner records are in `../private/world-travels/places.json`, outside this Git re
 
 The editor listens only on `127.0.0.1:3140`. A random private launch capability unlocks a local HttpOnly/SameSite session; write requests also require the correct origin and CSRF token. Another visitor cannot edit the shared data through the public website because there is no public write endpoint or editor bundle. This boundary assumes your Mac/user account and private launch link remain under your control.
 
-At the user’s request, the public build now contains each marker’s city/country display label, coordinates, appearance and connection indexes. Labels are composed from city and country; private owner IDs, full edit records, backups and launch/session credentials are omitted. **Public labels and drawable coordinates remain inspectable.** This repository starts with a clean release history. The original repository is retained separately; making it private cannot recall copies or forks that were already public.
+At the user’s request, the public build now contains each marker’s city/country display label, coordinates, appearance and connection indexes. Labels are composed from city and country; private owner IDs, full edit records, backups and launch/session credentials are omitted. **Public labels and drawable coordinates remain inspectable.** The public repository starts with clean history; earlier commits remain in the separate private `hello-world` archive. Previously disclosed locations cannot be recalled from copies others may have retained. A private repository alone would not make a public Pages website private.
 
 Nassau is a hub connected to Cork as a decorative arc, not a claim about a particular flight route. Its city-centre coordinates use the [United Nations city database](https://ungegn.un.org/dashboard/cities/details?id=215).
 
-Builds run `check:public` automatically to reject owner/editor files and non-public data fields in the output. Environment files and common key files are ignored by Git; private paths are blocked by the local preview server.
+Builds run `check:public` automatically to reject owner/editor files and non-public data fields in the output. On 27 November 2026, Gitleaks 8.30.1 scanned all fetched Git refs, current working files and the production output with no credential findings. This is a scoped scan, not a guarantee that no secret can ever be introduced. Environment files and common key files are ignored by Git; private paths are blocked by the local preview server.
 
 ## HDR assessment
 

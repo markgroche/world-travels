@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { ReactNode } from 'react';
 
 import type { Location } from '../lib/locations';
 import { placeCoordinates } from '../lib/place-details';
@@ -7,13 +8,14 @@ type NumericKey = { [K in keyof SceneSettings]: SceneSettings[K] extends number 
 type BooleanKey = { [K in keyof SceneSettings]: SceneSettings[K] extends boolean ? K : never }[keyof SceneSettings];
 
 interface Props {
+  weatherDetails?:ReactNode;
   places: Location[];
   selectedPlace:number|null;
   onSelectPlace:(index:number|null)=>void;
   settings: SceneSettings;
   onChange: (patch: Partial<SceneSettings>) => void;
 }
-export function SceneControls({ settings, onChange, places, selectedPlace, onSelectPlace }: Props) {
+export function SceneControls({ settings, onChange, places, selectedPlace, onSelectPlace, weatherDetails }: Props) {
   const prefix = useId();
   function slider(key: NumericKey, label: string, min: number, max: number, step: number, disabled = false) {
     const id = prefix + key;
@@ -47,6 +49,7 @@ export function SceneControls({ settings, onChange, places, selectedPlace, onSel
         {places.map((place,index)=>({place,index})).sort((a,b)=>(a.place.label??'').localeCompare(b.place.label??'')).map(({place,index})=><option key={index} value={index}>{place.label??'Saved place '+(index+1)}</option>)}
       </select>
       {selectedPlace!==null&&places[selectedPlace]&&<p className="place-select-coordinates" role="status">{placeCoordinates(places[selectedPlace].lat,places[selectedPlace].lng)}</p>}
+      {selectedPlace!==null&&weatherDetails}
     </fieldset>
     <fieldset><legend>Space & camera</legend>
       {slider('cameraDistance', 'Camera distance', 2.5, 7, 0.1)}

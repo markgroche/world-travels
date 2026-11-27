@@ -1,7 +1,7 @@
 {
   "name": "world-travels",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,11 +12,12 @@
     "deploy": "gh-pages -d dist -r https://github.com/markgroche/world-travels.git",
     "test:e2e": "playwright test",
     "preview:ci": "vite preview --port 5177 --strictPort",
-    "test:unit": "tsc -p tsconfig.test.json && node --test tests/orbit.test.mjs tests/places.test.mjs tests/admin.test.mjs tests/routes.test.mjs tests/place-details.test.mjs",
+    "test:unit": "tsc -p tsconfig.test.json && node --test tests/orbit.test.mjs tests/places.test.mjs tests/admin.test.mjs tests/routes.test.mjs tests/place-details.test.mjs tests/live-data.test.mjs",
     "predev": "node scripts/export-places.mjs",
     "prebuild": "node scripts/export-places.mjs",
     "admin": "node scripts/admin/server.mjs",
-    "check:public": "node scripts/check-public.mjs"
+    "check:public": "node scripts/check-public.mjs",
+    "refresh:launches": "node scripts/update-launches.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.6.1",

@@ -77,3 +77,18 @@
 
 .canvas-shell[data-place-hover=true]{cursor:pointer}
 .place-select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+/* Optional data layers extend the existing compact controls and anchored details. */
+.layer-status,.source-note,.layer-event-readout{font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0 12px;overflow-wrap:anywhere}
+.source-note{font-size:11px}.layer-event-readout strong{color:var(--text);font-weight:550}
+.live-fields{padding-bottom:0}.live-fields fieldset:last-child{margin-bottom:18px}
+.feed-retry{min-height:44px;color:var(--accent);border:0;background:none;padding:4px 0;text-decoration:underline;text-underline-offset:4px;font-size:12px}
+.place-weather{border-top:1px solid var(--edge);margin:10px -28px 0 0;padding-top:10px;font-size:12px;line-height:1.6;color:var(--text)}
+.place-weather p{margin:3px 0}.place-weather b{font-size:16px;font-weight:550}.place-weather .source-note{font-size:11px;color:var(--muted);margin-top:7px}
+.event-detail{font-size:12px;line-height:1.6;color:var(--muted);margin:10px -25px 0 0;overflow-wrap:anywhere}
+
+.scene-fields .place-weather{margin-right:0}
+.station-panel{max-height:calc(100dvh - 135px);overflow:auto;overscroll-behavior:contain}
+
+.layer-caption{position:absolute;z-index:2;top:87px;left:30px;margin:0;color:var(--muted);font-size:12px;line-height:1.5;pointer-events:none}
+@media(max-width:700px){.layer-caption{top:131px;left:20px;font-size:11px}}
