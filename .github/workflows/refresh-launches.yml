@@ -1,0 +1,43 @@
+name: Refresh public launch schedule
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: launch-snapshot
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          persist-credentials: false
+      - name: Fetch the small public schedule
+        working-directory: source
+        run: node scripts/update-launches.mjs
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: published
+      - name: Publish only the launch snapshot
+        working-directory: published
+        run: |
+          mkdir -p data
+          cp ../source/public/data/launches.json data/launches.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/launches.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh upcoming launch schedule"
+            git push origin HEAD:gh-pages
+          fi
+      - name: Request the Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds

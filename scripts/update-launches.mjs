@@ -1,0 +1,10 @@
+import { writeFile,mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const endpoint='https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=8&mode=normal&hide_recent_previous=true';
+const response=await fetch(endpoint,{headers:{'User-Agent':'WorldTravels/2.1 (+https://github.com/markgroche/world-travels)'},signal:AbortSignal.timeout(20000)});
+if(!response.ok)throw new Error('Launch provider returned '+response.status+'; retaining the previous snapshot.');
+const data=await response.json();if(!Array.isArray(data.results)||data.results.length>8)throw new Error('Invalid launch response.');
+const results=data.results.filter(l=>l.pad&&Number.isFinite(l.pad.latitude)&&Number.isFinite(l.pad.longitude)).map(l=>({id:l.id,name:l.name,net:l.net,pad:{name:l.pad.name,latitude:l.pad.latitude,longitude:l.pad.longitude},status:{name:l.status.name}}));
+const output=resolve('public/data/launches.json');await mkdir(resolve('public/data'),{recursive:true});
+await writeFile(output,JSON.stringify({source:'The Space Devs / Launch Library 2',fetchedAt:new Date().toISOString(),results})+'\n');
+console.log('Saved '+results.length+' upcoming launches.');
