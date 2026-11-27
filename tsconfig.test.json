@@ -17,6 +17,8 @@
     "src/lib/locations.ts",
     "src/lib/route-motion.ts",
     "src/lib/place-details.ts",
-    "src/lib/live-data.ts"
+    "src/lib/live-data.ts",
+    "src/lib/marker-events.ts",
+    "src/lib/spacecraft.ts"
   ]
 }

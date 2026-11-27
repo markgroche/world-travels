@@ -1,0 +1,29 @@
+[
+  {
+    "asset": "nostromo.png",
+    "name": "USCSS Nostromo",
+    "author": "lee1",
+    "source": "https://sketchfab.com/3d-models/uscss-nostromo-568f5de8d07c4c0b9f711ec14e3a97e7",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Artist preview image background-matted, cropped and resized"
+  },
+  {
+    "asset": "endurance.png",
+    "name": "Interstellar | Endurance [High Fidelity]",
+    "author": "devPilot",
+    "source": "https://sketchfab.com/3d-models/interstellar-endurance-high-fidelity-e6c8117c8a994e0e9550f81b2ee8b6fc",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Artist preview image background-matted, cropped and resized"
+  },
+  {
+    "asset": "death-star.png",
+    "name": "Death Star II",
+    "author": "N8",
+    "source": "https://sketchfab.com/3d-models/death-star-ii-17ccca0dbb6b4e338fa999202f9e6685",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Transparent Three.js render from model; material sidedness/alpha/lighting adjusted; cropped and brightened"
+  }
+]

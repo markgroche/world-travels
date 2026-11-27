@@ -92,3 +92,29 @@
 
 .layer-caption{position:absolute;z-index:2;top:87px;left:30px;margin:0;color:var(--muted);font-size:12px;line-height:1.5;pointer-events:none}
 @media(max-width:700px){.layer-caption{top:131px;left:20px;font-size:11px}}
+
+/* Small public layer switches share state with the detailed settings. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.layer-shortcuts{position:absolute;right:28px;top:78px;z-index:5;display:flex;gap:8px}
+.layer-shortcut{--layer-color:#c5b4fa;display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 12px;border:1px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--muted);font-size:12px}
+.layer-shortcut.quake{--layer-color:#ffc298}
+.layer-shortcut:hover{border-color:var(--hover-edge,#8dbbdd);color:var(--text)}
+.layer-shortcut[aria-pressed=true]{color:var(--layer-color);border-color:var(--layer-color)}
+.layer-switch{width:21px;height:12px;border:1px solid currentColor;border-radius:8px;position:relative;opacity:.8;margin-left:3px}
+.layer-switch::after{content:"";position:absolute;left:2px;top:2px;width:6px;height:6px;border-radius:50%;background:currentColor;transition:transform .18s ease-out}
+.layer-shortcut[aria-pressed=true] .layer-switch::after{transform:translateX(9px)}
+.scene-controls{top:134px;max-height:calc(100dvh - 156px)}
+.scene-captions{position:absolute;z-index:2;top:87px;left:30px;color:var(--muted);font-size:12px;line-height:1.6;pointer-events:none}
+.scene-captions p{margin:0 0 4px}
+.visitor-fields{padding-top:0;padding-bottom:0}.visitor-fields fieldset{margin-top:0;margin-bottom:18px!important}
+.visitor-credit{display:flex;gap:12px;align-items:center;margin-top:12px}.visitor-credit img{width:72px;height:60px;object-fit:contain;flex:none}.visitor-credit .source-note{margin:0}.visitor-credit a{color:var(--accent);text-underline-offset:3px}
+@media(max-width:700px){
+ .layer-shortcuts{top:130px;left:20px;right:20px;gap:8px}.layer-shortcut{flex:1;justify-content:center;gap:7px;padding:7px 10px;font-size:12px}
+ .scene-controls{top:186px;max-height:calc(100dvh - 202px)}
+ .scene-captions{top:183px;left:20px;font-size:11px}.places-error{top:183px}
+}
+@media(max-height:600px) and (min-width:500px) and (max-width:700px){
+ .layer-shortcuts{top:64px;left:auto;right:16px}.layer-shortcut{flex:none;padding:7px 10px;font-size:11px}
+ .scene-controls{top:118px;max-height:calc(100dvh - 132px)}
+ .scene-captions{top:106px;left:18px;max-width:210px}
+}

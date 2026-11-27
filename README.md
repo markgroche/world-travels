@@ -18,7 +18,7 @@ Desktop uses 4096px Earth/cloud textures; phones use 2048px variants and a lower
 
 ## Live layers
 
-Open **Scene controls → Live layers**. Aurora curtains and weather in pinned place details start enabled; launch pads and earthquake rings are opt-in.
+Use the small **Launches** and **Earthquakes** switches below the toolbar, or their synchronized checkboxes in **Scene controls → Live layers**. Feed dates, retry controls and native event selectors remain there. Aurora and pinned-place weather start enabled. Purple rocket beacons identify launch sites; duplicate sites share a beacon while every mission remains selectable. Warm epicentres distinguish earthquakes.
 
 | Layer | Use and source |
 |---|---|
@@ -31,7 +31,13 @@ Enabled feeds refresh while the tab is visible: aurora and earthquakes every fiv
 
 The launch provider rejects browser Origin requests, so `scripts/update-launches.mjs` fetches the snapshot on the server side without an API key. `.github/workflows/refresh-launches.yml` refreshes the published snapshot hourly and requests a Pages rebuild. Its [first hosted run](https://github.com/markgroche/world-travels/actions/runs/46075343647) passed on 27 November 2026. A manual refresh is also available through GitHub Actions or `npm run refresh:launches` before a local build. No new hosted backend is needed.
 
-The optional Nostromo (Alien), Endurance (Interstellar) and Death Star (Star Wars) sprite pack is queued in [ROADMAP.md](ROADMAP.md); no movie asset, placeholder or ship control is included in this release.
+## Movie spacecraft
+
+Choose **Scene controls → Movie spacecraft → Space visitor** for Nostromo (Alien), high-fidelity Endurance (Interstellar) or Death Star II (Star Wars). **None** is the default; one visitor appears at a time. Its persistent caption identifies fiction; scale/orbit/orientation are illustrative and actual ISS observations stay separate. Only the selected local image loads, with Earth occlusion, shared pause/hidden-tab motion and a local load-error message. Selection and resizing frame the complete initial sprite; later motion remains a 3D orbit.
+
+The images are `public/spacecraft/nostromo.png`, `endurance.png` and `death-star.png`. [Credits and modifications](public/spacecraft/CREDITS.md) and [source metadata](public/spacecraft/sources.json) accompany them under CC BY 4.0. lee1’s Nostromo and devPilot’s Endurance previews were background-matted, cropped and resized. Death Star II is rendered from N8’s Objaverse model with material, lighting, crop and brightness changes. The 22MB model is not shipped.
+
+v2.2.0 is reviewed locally; public deployment is pending. The public link above retains the previously verified v2.1.0 release.
 
 ## ISS data
 
@@ -55,7 +61,9 @@ npm run lint
 npm run test:unit
 ```
 
-The 24-test suite checks geographic orientation, ISS sampling/freshness/rate limits, provider data validation and units, NOAA grids, launch snapshot expiry, route geometry and the owner/export boundary. Run `npm run preview` to serve the production build locally. GitHub Pages uses relative assets (`base: './'`). The existing `npm run deploy` command publishes `dist` to `gh-pages`.
+The 27-test suite checks geographic orientation, ISS sampling/freshness/rate limits, provider data validation and units, NOAA grids, launch snapshot expiry, route geometry, the owner/export boundary, event/place hit arbitration and initial visitor framing. Run `npm run preview` to serve the production build locally. GitHub Pages uses relative assets (`base: './'`). The existing `npm run deploy` command publishes `dist` to `gh-pages`.
+
+Build, lint, the public-output guard and 27 tests pass. Browser checks covered desktop, phone and tall windows, including synchronized layer toggles, event selection and visitor framing.
 
 ## Textures
 

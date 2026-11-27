@@ -19,7 +19,7 @@ export function LiveLayerControls({settings,onChange,aurora,quakes,launches,sele
   const events=feed.data?.events??[];
   return <><p className="layer-status" role="status">{feed.status==='loading'?'Connecting…':feed.status==='error'?'Feed unavailable. Try again later.':events.length?events.length+' '+(kind==='quake'?'recent events':'upcoming launches')+(feed.status==='cached'?' · cached':''):'No mapped events in this feed.'}</p>
    {events.length>0&&<><label className="place-select-label" htmlFor={id+kind}>{label}</label><select id={id+kind} className="place-select" value={selected?.kind===kind?selected.id:''} onChange={e=>onSelect(events.find(event=>event.id===e.target.value)??null)}><option value="">Choose an event</option>{events.map(event=><option key={event.id} value={event.id}>{event.label}</option>)}</select></>}
-   {feed.updatedAt&&<p className="source-note">Fetched {dateLabel(feed.data?.generated??feed.updatedAt)}. {kind==='quake'?'USGS · M2.5+ · past 24 hours. Rings illustrate magnitude.':'The Space Devs · launch times may change.'}</p>}
+   {feed.updatedAt&&<p className="source-note">Fetched {dateLabel(feed.data?.generated??feed.updatedAt)}. {kind==='quake'?'USGS · M2.5+ · past 24 hours. Epicentre sizes illustrate magnitude.':'The Space Devs · launch times may change. One rocket beacon per site; use Launch details for every mission.'}</p>}
    {feed.error&&<button className="feed-retry" type="button" onClick={feed.retry}>Retry {kind==='quake'?'earthquakes':'launches'}</button>}
   </>;
  };

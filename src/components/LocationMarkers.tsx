@@ -90,7 +90,7 @@ export default function LocationMarkers({ locations, markerScale = 1, paused = f
   }
   if (!locations.length) return null;
   return <group {...props}>
-    <instancedMesh ref={targets} args={[undefined,undefined,markers.length]}
+    <instancedMesh ref={targets} userData={{pickLayer:'place'}} args={[undefined,undefined,markers.length]}
       onPointerOver={event=>{const index=inspectable(event);if(index===null)return;event.stopPropagation();if(event.pointerType!=='touch')onHover?.(index);}}
       onPointerMove={event=>{const index=inspectable(event);if(index===null)return;event.stopPropagation();if(event.pointerType!=='touch')onHover?.(index);}}
       onPointerOut={event=>{event.stopPropagation();onHover?.(null);}}

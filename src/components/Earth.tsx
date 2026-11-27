@@ -116,7 +116,7 @@ export default function Earth({ sunDirection, cityIntensity, cloudOpacity, pause
 
   return (
     <group>
-      <mesh onPointerOver={(event:ThreeEvent<PointerEvent>)=>event.stopPropagation()}
+      <mesh userData={{pickLayer:'earth'}} onPointerOver={(event:ThreeEvent<PointerEvent>)=>event.stopPropagation()}
         onPointerMove={(event:ThreeEvent<PointerEvent>)=>event.stopPropagation()}
         onClick={(event:ThreeEvent<MouseEvent>)=>{event.stopPropagation();if(event.delta<=5)onBlankClick?.();}}>
         <sphereGeometry args={[1, 96, 64]} />
