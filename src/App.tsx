@@ -29,6 +29,7 @@ import { AURORA_URL, QUAKE_URL, parseAurora, parseQuakes, parseLaunches, parseWe
 import type { MapEvent } from './lib/live-data';
 import { LayerShortcuts } from './components/LayerShortcuts';
 import { SpaceVisitor } from './components/SpaceVisitor';
+import type { VisitorStatus } from './components/SpaceVisitor';
 import { spacecraft } from './lib/spacecraft';
 import type { SpacecraftName } from './lib/spacecraft';
 import { prioritizeMarkerHits } from './lib/marker-events';
@@ -84,8 +85,11 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [follow, setFollow] = useState(false);
   const [visitor,setVisitor]=useState<SpacecraftName|'none'>('none');
-  const [visitorFailed,setVisitorFailed]=useState(false);
-  const visitorError=useCallback(()=>setVisitorFailed(true),[]);
+  const [visitorStatus,setVisitorStatus]=useState<VisitorStatus>('ready');
+  const [visitorAttempt,setVisitorAttempt]=useState(0);
+  const visitorFailed=visitorStatus==='error';
+  const visitorLoadStatus=useCallback((status:VisitorStatus)=>setVisitorStatus(status),[]);
+  const chooseVisitor=(name:SpacecraftName|'none')=>{setVisitor(name);setVisitorStatus(name==='none'?'ready':'loading');setVisitorAttempt(0);};
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const markerRef = useRef<Group>(null);
   const [hoveredPlace,setHoveredPlace]=useState<number|null>(null);
@@ -144,7 +148,14 @@ export default function App() {
 
     <div className="scene-captions" aria-live="polite">
       {settings.showAurora&&settings.auroraStudio&&<p>Studio aurora · illustrative</p>}
-      {visitor!=='none'&&<p>{spacecraft[visitor].name} · {visitorFailed?'image unavailable':'fictional orbit'}</p>}
+      {visitor!=='none'&&<p className="visitor-caption">{spacecraft[visitor].name} · {visitorFailed?'model unavailable':visitorStatus==='loading'?'loading model…':'fictional orbit'}</p>}
+    </div>
+
+    <div className="visitor-controls">
+      <label htmlFor="page-space-visitor">Spacecraft{visitor!=='none'&&<span> · fictional</span>}</label>
+      <div className="visitor-input-row"><select id="page-space-visitor" aria-label="Space visitor" value={visitor} onChange={e=>chooseVisitor(e.target.value as SpacecraftName|'none')}>
+        <option value="none">None</option>{Object.entries(spacecraft).map(([key,ship])=><option key={key} value={key}>{ship.name}</option>)}
+      </select>{visitorFailed&&<button type="button" className="visitor-retry" aria-label="Retry spacecraft model" title="Retry spacecraft model" onClick={()=>{setVisitorAttempt(n=>n+1);setVisitorStatus('loading');}}><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M16 7a6.5 6.5 0 1 0 .5 5M16 3v4h-4"/></svg></button>}</div>
     </div>
 
     <div className="scene-toolbar" aria-label="Scene actions">
@@ -166,20 +177,20 @@ export default function App() {
         ? 'Updated ' + age + 's ago · ' + new Date(observation.timestamp * 1000).toLocaleTimeString('en-GB', { hour12: false, timeZone: 'UTC' }) + ' UTC'
         : 'Position refreshes every 10 seconds.'}</p>
       {station.connection === 'error' && <p className="station-error">The data connection was interrupted. <button onClick={station.retry}>Try again</button></p>}
-      <details className="data-notes"><summary>About this view</summary><p>Orbit line: 30 minutes past and 60 minutes predicted by the provider. The station model is enlarged; its orientation is illustrative. Clouds are illustrative, not live weather. NOAA aurora data is a forecast; curtain motion and height are illustrative. Studio auroras are illustrative examples. Open-Meteo weather is model data. Launch pads show upcoming schedules; earthquake epicentres show recent USGS events, with illustrative pulses. Purple rocket beacons show launch sites; multiple missions at one pad share a beacon. Movie spacecraft are optional fictional sprites on illustrative orbits, separate from the ISS. Gold-ringed hubs have decorative connections, not recorded flight routes. Hover or tap a saved place for its public city label and approximate coordinates. Drag the globe to orbit; scroll or pinch to zoom. Following yields when you start dragging.</p><a href="https://science.nasa.gov/3d-resources/international-space-station-iss-a/" target="_blank" rel="noopener">Station model: NASA / Ames</a><br/><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener">Position data: Where the ISS at?</a><br/><a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener">Aurora forecast: NOAA</a><br/><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather: Open-Meteo</a><br/><a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launches: The Space Devs</a><br/><a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener">Earthquakes: USGS</a></details>
+      <details className="data-notes"><summary>About this view</summary><p>Orbit line: 30 minutes past and 60 minutes predicted by the provider. The station model is enlarged; its orientation is illustrative. Clouds are illustrative, not live weather. NOAA aurora data is a forecast; curtain motion and height are illustrative. Studio auroras are illustrative examples. Open-Meteo weather is model data. Launch pads show upcoming schedules; earthquake epicentres show recent USGS events, with illustrative pulses. Purple rocket beacons show launch sites; multiple missions at one pad share a beacon. Movie spacecraft are optional 3D models on illustrative orbits, separate from the ISS. Gold-ringed hubs have decorative connections, not recorded flight routes. Hover or tap a saved place for its public city label and approximate coordinates. Drag the globe to orbit; scroll or pinch to zoom. Following yields when you start dragging.</p><a href="https://science.nasa.gov/3d-resources/international-space-station-iss-a/" target="_blank" rel="noopener">Station model: NASA / Ames</a><br/><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener">Position data: Where the ISS at?</a><br/><a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener">Aurora forecast: NOAA</a><br/><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather: Open-Meteo</a><br/><a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launches: The Space Devs</a><br/><a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener">Earthquakes: USGS</a></details>
     </section>
 
     <aside className="scene-controls" id="scene-controls" hidden={!settingsOpen} aria-label="Scene controls">
       <div className="controls-intro"><h2>Make it your own.</h2><p>Adjust the render, camera and motion. Turn off “Sunlight now” to explore studio lighting.</p></div>
       <LiveLayerControls settings={settings} onChange={changeSettings} aurora={aurora} quakes={quakes} launches={launches} selected={selectedEvent} onSelect={chooseEvent} now={now.getTime()}/>
       <div className="scene-fields visitor-fields"><fieldset><legend>Movie spacecraft</legend>
-        <label className="place-select-label" htmlFor="space-visitor">Space visitor</label>
-        <select className="place-select" id="space-visitor" value={visitor} onChange={e=>{setVisitor(e.target.value as SpacecraftName|'none');setVisitorFailed(false);}}>
+        <label className="place-select-label" htmlFor="settings-space-visitor">Space visitor in settings</label>
+        <select className="place-select" id="settings-space-visitor" value={visitor} onChange={e=>chooseVisitor(e.target.value as SpacecraftName|'none')}>
           <option value="none">None</option>{Object.entries(spacecraft).map(([key,ship])=><option key={key} value={key}>{ship.name} · {ship.film}</option>)}
         </select>
         <p className="source-note">Fictional visitors. Orbit, scale and orientation are illustrative; ISS tracking stays real.</p>
-        {visitor!=='none'&&<div className="visitor-credit"><img src={import.meta.env.BASE_URL+'spacecraft/'+visitor+'.png'} alt={spacecraft[visitor].name+' sprite preview'} width="72" height="60"/><p className="source-note"><a href={spacecraft[visitor].source} target="_blank" rel="noopener">{spacecraft[visitor].name} render by {spacecraft[visitor].artist}</a><br/><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · {spacecraft[visitor].changes}.</p></div>}
-        {visitorFailed&&<p className="source-note" role="status">The spacecraft image could not load. Choose another visitor or reload to try again.</p>}
+        {visitor!=='none'&&<div className="visitor-credit"><p className="source-note"><a href={spacecraft[visitor].source} target="_blank" rel="noopener">{spacecraft[visitor].name} model by {spacecraft[visitor].artist}</a><br/><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · {spacecraft[visitor].changes}.</p></div>}
+        {visitorFailed&&<p className="source-note" role="status">The 3D model could not load. Retry from the page control, or choose another visitor.</p>}
       </fieldset></div>
       <SceneControls weatherDetails={settings.showWeather&&pinnedPlace!==null?<PlaceWeather feed={weather}/>:null} settings={settings} onChange={patch => setSettings(current => ({ ...current, ...patch }))} places={defaultLocations} selectedPlace={pinnedPlace} onSelectPlace={index=>{setHoveredPlace(null);setPinnedPlace(index);setSelectedEvent(null);}} />
     </aside>
@@ -199,9 +210,9 @@ export default function App() {
               {showPlaces && <HubConnections locations={defaultLocations} paused={paused} />}
               {showArcs && <TravelArcs locations={defaultLocations} paused={paused} count={mobile ? 3 : 5} />}
               <PlaceLabelAnchor place={selectedEvent||showPlaces?activePlace:null} labelRef={labelRef} mobile={mobile} topInset={mobile?(compactLandscape?118:182):134}/>
+              {visitor!=='none'&&<SpaceVisitor key={visitor+visitorAttempt} name={visitor} paused={paused} mobile={mobile} sun={sun} onStatus={visitorLoadStatus}/>}
               <IssOrbit observation={observation} path={station.path} markerRef={markerRef} paused={paused} />
             </World>
-            {visitor!=='none'&&!visitorFailed&&<SpaceVisitor key={visitor} name={visitor} paused={paused} mobile={mobile} onError={visitorError}/>}
             <ShootingStarsSmooth count={mobile ? Math.min(meteorCount, 4) : meteorCount} speed={meteorSpeed} paused={paused} />
             <OrbitControls ref={controlsRef} makeDefault enablePan={false} minDistance={2.5} maxDistance={7} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.5} onStart={() => setFollow(false)} />
             <SceneCamera follow={follow && fresh} mobile={mobile} cameraDistance={cameraDistance} markerRef={markerRef} controlsRef={controlsRef} paused={paused} />

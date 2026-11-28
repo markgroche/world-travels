@@ -17,7 +17,7 @@ test('hit priority preserves Earth occlusion and normal picking outside the actu
 test('initial spacecraft framing reserves the full sprite at tall desktop and phone widths',async()=>{
  const {initialVisitorOffset}=await import('../.test-build/spacecraft.js');
  for(const [width,height,mobile] of [[1600,900,false],[887,1132,false],[667,932,true],[390,644,true]]){
-  const fov=mobile?58:42,pixels=mobile?78:102;
+  const fov=mobile?58:42,pixels=mobile?112:168;
   const [right,up,front]=initialVisitorOffset(width,height,fov,3.7,pixels,mobile?.55:.8);
   const projected=right*height/(2*(3.7-front)*Math.tan(fov*Math.PI/360));
   assert.ok(projected+pixels/2+20<=width/2+.01,'complete initial sprite fits at '+width);

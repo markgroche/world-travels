@@ -1,9 +1,10 @@
-export const spacecraft = {
- nostromo:{name:'Nostromo',film:'Alien',artist:'lee1',source:'https://sketchfab.com/3d-models/uscss-nostromo-568f5de8d07c4c0b9f711ec14e3a97e7',changes:'background matted, cropped and resized',aspect:792/455},
- endurance:{name:'Endurance',film:'Interstellar',artist:'devPilot',source:'https://sketchfab.com/3d-models/interstellar-endurance-high-fidelity-e6c8117c8a994e0e9550f81b2ee8b6fc',changes:'background matted, cropped and resized',aspect:792/789},
- 'death-star':{name:'Death Star II',film:'Star Wars',artist:'N8',source:'https://sketchfab.com/3d-models/death-star-ii-17ccca0dbb6b4e338fa999202f9e6685',changes:'model rendered, lighting adjusted and cropped',aspect:709/710},
+export type SpacecraftName='nostromo'|'endurance'|'death-star';
+interface Spacecraft {name:string;film:string;artist:string;source:string;changes:string;rotation:[number,number,number];spin:[number,number,number];}
+export const spacecraft:Record<SpacecraftName,Spacecraft> = {
+ nostromo:{name:'Nostromo',film:'Alien',artist:'doclusifer2',source:'https://sketchfab.com/3d-models/9c2dfefc0da04f629c1844bea28b32b9',changes:'geometry joined and Draco-compressed; textures resized to WebP; sun-responsive materials',rotation:[-.25,.4,-1.15],spin:[0,.035,.012]},
+ endurance:{name:'Endurance',film:'Interstellar',artist:'devanshujha',source:'https://sketchfab.com/3d-models/1cb4a6772f6148e481ff84a873c7c61d',changes:'geometry joined and Draco-compressed; material palette optimized; sun-responsive materials',rotation:[.15,.4,.12],spin:[0,0,.11]},
+ 'death-star':{name:'Death Star II',film:'Star Wars',artist:'N8',source:'https://sketchfab.com/3d-models/death-star-ii-17ccca0dbb6b4e338fa999202f9e6685',changes:'geometry Draco-compressed; textures resized to WebP; material alpha/sidedness and sunlight adjusted',rotation:[.12,4.71,-.03],spin:[0,.045,0]},
 };
-export type SpacecraftName = keyof typeof spacecraft;
 
 // Seed the physical orbit inside the viewport; subsequent motion stays in 3D.
 export function initialVisitorOffset(width:number,height:number,fov:number,distance:number,pixels:number,lateral:number):[number,number,number] {

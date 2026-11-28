@@ -1,9 +1,11 @@
-# Movie spacecraft image credits
+# Movie spacecraft model credits
 
-These are optional fan-made fictional visitors, not live spacecraft. All three assets are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Their creators do not endorse this project.
+Optional fictional visitors, separate from the real ISS. All three models are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); no endorsement is implied.
 
-- **USCSS Nostromo** by **lee1** — [lee1 on Sketchfab](https://sketchfab.com/3d-models/uscss-nostromo-568f5de8d07c4c0b9f711ec14e3a97e7). Artist preview image background-matted, cropped and resized.
-- **Interstellar | Endurance [High Fidelity]** by **devPilot** — [devPilot on Sketchfab](https://sketchfab.com/3d-models/interstellar-endurance-high-fidelity-e6c8117c8a994e0e9550f81b2ee8b6fc). Artist preview image background-matted, cropped and resized.
-- **Death Star II** by **N8** — [N8 on Sketchfab](https://sketchfab.com/3d-models/death-star-ii-17ccca0dbb6b4e338fa999202f9e6685). Transparent Three.js render from model; material sidedness/alpha/lighting adjusted; cropped and brightened.
+- **Crucero Remolcador Nostromo** by **doclusifer2** — [original model](https://sketchfab.com/3d-models/crucero-remolcador-nostromo-9c2dfefc0da04f629c1844bea28b32b9), [Objaverse archived model](https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-052/9c2dfefc0da04f629c1844bea28b32b9.glb).
+- **endurance spaceship** by **devanshujha** — [original model](https://sketchfab.com/3d-models/endurance-spaceship-1cb4a6772f6148e481ff84a873c7c61d), [Objaverse archived model](https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-019/1cb4a6772f6148e481ff84a873c7c61d.glb).
+- **Death Star II** by **N8** — [original model](https://sketchfab.com/3d-models/death-star-ii-17ccca0dbb6b4e338fa999202f9e6685), [Objaverse archived model](https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-084/17ccca0dbb6b4e338fa999202f9e6685.glb).
 
-Death Star II model obtained through the [Objaverse archive](https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-084/17ccca0dbb6b4e338fa999202f9e6685.glb). The full model is not shipped; only the prepared image is included. Alien, Interstellar and Star Wars remain the properties of their respective rights holders.
+Models were deduplicated, joined and palette-optimized with glTF Transform4.5.1; geometry is Draco-compressed and textures are WebP. No geometry simplification was applied. Runtime materials retain color/normal/AO data and the standard BRDF, with independent directional sunlight/fill. Attitude, orbit and enlarged scale are illustrative. Death Star II alpha/sidedness are adjusted for this viewer. Source hashes and embedded provenance are included.
+
+The rejected image cutouts are preserved in the v2.2.0 / deployed-v2.2.0 restore tags and local release archives. Alien, Interstellar and Star Wars remain the properties of their respective rights holders.

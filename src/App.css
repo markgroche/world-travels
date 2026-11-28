@@ -118,3 +118,27 @@
  .scene-controls{top:118px;max-height:calc(100dvh - 132px)}
  .scene-captions{top:106px;left:18px;max-width:210px}
 }
+
+/* Visitor selection belongs to the page, alongside the existing scene actions. */
+.visitor-controls{position:absolute;z-index:5;left:30px;top:94px;width:216px}
+.visitor-controls label{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-bottom:6px}
+.visitor-controls label span{color:var(--muted)}
+.visitor-input-row{display:flex;gap:6px}
+.visitor-controls select{min-width:0;flex:1;min-height:44px;padding:8px 10px;border:1px solid var(--edge);border-radius:9px;color:var(--text);background:var(--panel);font-size:12px}
+.visitor-controls select:hover{border-color:#8dbbdd}
+.visitor-controls select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.visitor-retry{display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--text);background:var(--panel);border:1px solid var(--edge);border-radius:9px}
+.visitor-retry:hover{border-color:#8dbbdd}
+.scene-captions{top:166px}
+.visitor-credit{display:block}.visitor-credit .source-note{line-height:1.7}
+@media(max-width:700px){
+ .visitor-controls{top:10px;left:auto;right:20px;width:min(165px,calc(100vw - 205px))}
+ .visitor-controls label{font-size:11px;margin-bottom:4px}
+ .visitor-controls select{padding:7px 9px;font-size:12px}
+ .scene-captions{top:183px}
+}
+@media(max-height:600px) and (min-width:500px) and (max-width:700px){
+ .visitor-controls{top:55px;left:18px;right:auto;width:200px}
+ .scene-captions{top:auto;bottom:12px;left:auto;right:16px;max-width:210px}
+ .scene-captions .visitor-caption{display:none}
+}

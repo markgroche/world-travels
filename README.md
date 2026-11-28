@@ -33,11 +33,13 @@ The launch provider rejects browser Origin requests, so `scripts/update-launches
 
 ## Movie spacecraft
 
-Choose **Scene controls → Movie spacecraft → Space visitor** for Nostromo (Alien), high-fidelity Endurance (Interstellar) or Death Star II (Star Wars). **None** is the default; one visitor appears at a time. Its persistent caption identifies fiction; scale/orbit/orientation are illustrative and actual ISS observations stay separate. Only the selected local image loads, with Earth occlusion, shared pause/hidden-tab motion and a local load-error message. Selection and resizing frame the complete initial sprite; later motion remains a 3D orbit.
+Choose **Spacecraft** on the main page for Nostromo (Alien), Endurance (Interstellar) or Death Star II (Star Wars). The native selector stays available with **Scene controls** closed and shares its selection with **Movie spacecraft → Space visitor in settings**. **None** is the default; one visitor appears at a time. Its persistent caption identifies fiction; scale, orbit and orientation are illustrative, and actual ISS observations stay separate.
 
-The images are `public/spacecraft/nostromo.png`, `endurance.png` and `death-star.png`. [Credits and modifications](public/spacecraft/CREDITS.md) and [source metadata](public/spacecraft/sources.json) accompany them under CC BY 4.0. lee1’s Nostromo and devPilot’s Endurance previews were background-matted, cropped and resized. Death Star II is rendered from N8’s Objaverse model with material, lighting, crop and brightness changes. The 22MB model is not shipped.
+Visitors are complete local glTF/GLB models, with changing visible geometry as you orbit the camera and directional lighting tied to the Earth's sunlight. Earth occludes them naturally. Selection and resizing frame the initial model; later motion and camera distance change its apparent size. **Pause motion**, reduced-motion defaults and hidden-tab handling govern animation. Only the selected model loads; loading and failure messages stay local, with retry beside the page selector.
 
-v2.2.0 is live. The published JavaScript and all three spacecraft images were verified byte-for-byte against the reviewed build. Restore tags: `v2.2.0` and `deployed-v2.2.0`; the v2.1.0 restore tags remain available.
+The assets are `public/spacecraft/models/nostromo.glb`, `endurance.glb` and `death-star.glb`. Nostromo is by **doclusifer2**, Endurance by **devanshujha** and Death Star II by **N8**, under CC BY 4.0. [Credits and modifications](public/spacecraft/CREDITS.md) and [source metadata with checksums](public/spacecraft/sources.json) accompany them. Geometry is Draco-compressed and textures use WebP; optimization preserves the complete geometry. The former PNG cutouts have been removed from this version.
+
+The v2.3.0 model update is live. Its independent visual review is complete (**ship**); the published bundle and all three GLBs match the verified build byte-for-byte. The hosted v2.2.0 release and its image assets remain recoverable through the `v2.2.0` / `deployed-v2.2.0` restore points and local release archives. Earlier restore points remain available.
 
 ## ISS data
 
@@ -61,9 +63,9 @@ npm run lint
 npm run test:unit
 ```
 
-The 27-test suite checks geographic orientation, ISS sampling/freshness/rate limits, provider data validation and units, NOAA grids, launch snapshot expiry, route geometry, the owner/export boundary, event/place hit arbitration and initial visitor framing. Run `npm run preview` to serve the production build locally. GitHub Pages uses relative assets (`base: './'`). The existing `npm run deploy` command publishes `dist` to `gh-pages`.
+The 28-test suite checks geographic orientation, ISS sampling/freshness/rate limits, provider data validation and units, NOAA grids, launch snapshot expiry, route geometry, the owner/export boundary, event/place hit arbitration, initial visitor framing and local model integrity/provenance. Run `npm run preview` to serve the production build locally. GitHub Pages uses relative assets (`base: './'`). The existing `npm run deploy` command publishes `dist` to `gh-pages`.
 
-Build, lint, the public-output guard and 27 tests pass. Browser checks covered desktop, phone and tall windows, including synchronized layer toggles, event selection and visitor framing.
+The v2.3.0 implementation passes build, lint, public-output checks and 28 unit tests, including in a clean public checkout. The local owner-server tests require permission to bind localhost. Production-browser checks cover desktop, phone and compact-window layouts, all three models, None/selected controls, a second camera perspective, selection synchronization and pause behavior, with no warnings or errors in the checked sessions. Hardware FPS, physical touch, assistive technology, OS motion-preference emulation and deliberate offline/model-failure injection have not been measured. Independent final review is complete with disposition **ship**; v2.3.0 is published, with its bundle and all three GLBs verified byte-for-byte.
 
 ## Textures
 
@@ -72,13 +74,22 @@ Build, lint, the public-output guard and 27 tests pass. Browser checks covered d
 - Ocean reflectivity: [Three.js r179's specular map](https://github.com/mrdoob/three.js/blob/r179/examples/textures/planets/earth_specular_2048.jpg).
 - Three.js example license is included in `public/textures/THREE-LICENSE.txt`. Source provenance is also embedded in each raster.
 
+## Rollback checkpoint
+
+Before this iteration, the exact source, deployed files and full Git history were saved in the working project's `../backups/world-travels-before-iss-2026-11-27/`, with SHA-256 checksums and `RESTORE.md`.
+
+Original source: `b378fcb5c6c8fdcb1c1e3385077e5bb6bfc0260f`.
+Original deployment: `ab5aa3a9b1a629d6e48c102d2cd5f917752b73c1`.
+
+Source/deployment restore points preserve earlier releases, including v2.0.0, v2.1.0 and v2.2.0. The original backup directory and later release archives are local and are not part of the public deployment.
+
 ## Owner-only place editing on your Mac
 
 On your Mac, double-click `Open Place Editor.command`, or run `npm run admin` from this repository. The launcher reopens an existing editor session, or starts the editor and local globe preview. Keep its terminal running while editing; stop it with Ctrl-C when done. No new service or cloud login is needed. The editor is a separate local page at `http://127.0.0.1:3140/`; the public globe has no admin button.
 
 Use **Add place**, or find an existing city/country, then edit its coordinates, hub status, connection and colour. Removing a country removes its saved cities and clears affected connections. Removal asks for confirmation. Saving updates the local preview. **Publish globe** asks for confirmation, builds the site and uses the existing GitHub Pages deployment command with this Mac's Git credentials. Nothing in the browser stores a GitHub token.
 
-Owner records are in `../private/world-travels/places.json`, outside this Git repository. Every edit saves a private backup under `../private/world-travels/backups/`. Keep that folder backed up separately: a Git clone intentionally does not include it. A fresh clone displays the curated public snapshot in `data/places.snapshot.json`; it does not gain access to the owner's editing records. Owner saves refresh that public snapshot and the local preview. Commit snapshot updates when updating source; **Publish globe** deploys the current built data to `markgroche/world-travels`.
+Owner records are in `../private/world-travels/places.json`, outside this Git repository. Every edit saves a private backup under `../private/world-travels/backups/`. Keep that folder backed up separately: a Git clone intentionally does not include it. A fresh clone displays the curated 48-place public snapshot in `data/places.snapshot.json`; it does not gain access to the owner's editing records. Owner saves refresh that public snapshot and the local preview. Commit snapshot updates when updating source; **Publish globe** deploys the current built data to `markgroche/world-travels`.
 
 The editor listens only on `127.0.0.1:3140`. A random private launch capability unlocks a local HttpOnly/SameSite session; write requests also require the correct origin and CSRF token. Another visitor cannot edit the shared data through the public website because there is no public write endpoint or editor bundle. This boundary assumes your Mac/user account and private launch link remain under your control.
 
